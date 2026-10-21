@@ -71,9 +71,11 @@ def copilot():
 def deepinfra():
 	key = run(["security", "find-generic-password", "-a", os.environ["USER"], "-s", "DEEPINFRA_API_KEY", "-w"]).strip()
 	d = http_json("https://api.deepinfra.com/payment/checklist", {"Authorization": f"Bearer {key}"})
-	# A negative Stripe balance is credit in the account's favour.
+	# A negative Stripe balance is credit in the account's favour. It only drops when usage
+	# is invoiced; `recent` is the usage since then, so subtract it to match the dashboard.
 	return {"plan": d["billing_type"], "limits": [],
-			"credits": [{"name": "balance", "remaining_usd": -d["stripe_balance"], "limit_usd": None, "resets_at": None}],
+			"credits": [{"name": "balance", "remaining_usd": round(-d["stripe_balance"] - d["recent"], 2),
+						 "limit_usd": None, "resets_at": None}],
 			"suspended": d["suspended"], "dashboard_url": "https://deepinfra.com/dash/billing"}
 
 
