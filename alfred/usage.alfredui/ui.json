@@ -1,0 +1,27 @@
+{
+  "bundleid": "com.shri.llm-usage",
+  "log": { "level": "all" },
+  "pulse": { "src": "render.py", "interval": 30 },
+  "window": {
+    "padding": 16,
+    "root": {
+      "type": "view",
+      "layout": "inline",
+      "direction": "vertical",
+      "spacing": 14,
+      "events": [
+        { "triggers": "preload", "action": { "type": "script", "src": "render.py" } }
+      ],
+      "components": [
+        {
+          "id": "body",
+          "type": "view",
+          "layout": "inline",
+          "direction": "vertical",
+          "spacing": 14,
+          "components": []
+        }
+      ]
+    }
+  }
+}

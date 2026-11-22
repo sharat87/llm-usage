@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>bundleid</key>
-	<string></string>
+	<string>com.shri.llm-usage</string>
 	<key>connections</key>
 	<dict>
 		<key>A1E0C4D2-6B1F-4E0A-9C55-2F1D3B7A8E01</key>
@@ -11,6 +11,32 @@
 			<dict>
 				<key>destinationuid</key>
 				<string>B7F2D9E3-1C4A-4F6B-8D21-5E9A0C3B7F02</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>C3A1F5E7-2D4B-4C6A-9E81-6F0A2B3C4D03</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>E5C3F7A9-4F6D-4E8C-9A03-8B2C4D5E6F05</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>D4B2E6F8-3E5C-4D7B-8F92-7A1B3C4D5E04</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>E5C3F7A9-4F6D-4E8C-9A03-8B2C4D5E6F05</string>
 				<key>modifiers</key>
 				<integer>0</integer>
 				<key>modifiersubtext</key>
@@ -102,6 +128,59 @@
 			<key>version</key>
 			<integer>2</integer>
 		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>lu</string>
+				<key>subtext</key>
+				<string>Bars with pace markers, live while open</string>
+				<key>text</key>
+				<string>LLM usage panel</string>
+				<key>withspace</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>C3A1F5E7-2D4B-4C6A-9E81-6F0A2B3C4D03</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>availableviaurlhandler</key>
+				<false/>
+				<key>triggerid</key>
+				<string>panel</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.trigger.external</string>
+			<key>uid</key>
+			<string>D4B2E6F8-3E5C-4D7B-8F92-7A1B3C4D5E04</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>launchmode</key>
+				<integer>0</integer>
+				<key>path</key>
+				<string>usage.alfredui</string>
+				<key>stackview</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.userinterface.alfredui</string>
+			<key>uid</key>
+			<string>E5C3F7A9-4F6D-4E8C-9A03-8B2C4D5E6F05</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
 	</array>
 	<key>readme</key>
 	<string>Reads ~/.cache/llm-usage.json, written every 10 minutes by ~/labs/llm-usage/llm-usage (com.shri.llm-usage LaunchAgent). See ~/lawn/launchd/README.md.</string>
@@ -110,16 +189,37 @@
 		<key>A1E0C4D2-6B1F-4E0A-9C55-2F1D3B7A8E01</key>
 		<dict>
 			<key>xpos</key>
-			<integer>30</integer>
+			<real>30.0</real>
 			<key>ypos</key>
-			<integer>150</integer>
+			<real>150.0</real>
 		</dict>
 		<key>B7F2D9E3-1C4A-4F6B-8D21-5E9A0C3B7F02</key>
 		<dict>
 			<key>xpos</key>
-			<integer>400</integer>
+			<real>400.0</real>
 			<key>ypos</key>
-			<integer>150</integer>
+			<real>150.0</real>
+		</dict>
+		<key>C3A1F5E7-2D4B-4C6A-9E81-6F0A2B3C4D03</key>
+		<dict>
+			<key>xpos</key>
+			<real>30.0</real>
+			<key>ypos</key>
+			<real>300.0</real>
+		</dict>
+		<key>D4B2E6F8-3E5C-4D7B-8F92-7A1B3C4D5E04</key>
+		<dict>
+			<key>xpos</key>
+			<real>30.0</real>
+			<key>ypos</key>
+			<real>450.0</real>
+		</dict>
+		<key>E5C3F7A9-4F6D-4E8C-9A03-8B2C4D5E6F05</key>
+		<dict>
+			<key>xpos</key>
+			<real>400.0</real>
+			<key>ypos</key>
+			<real>375.0</real>
 		</dict>
 	</dict>
 	<key>userconfigurationconfig</key>
