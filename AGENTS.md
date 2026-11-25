@@ -1,7 +1,7 @@
 # llm-usage
 
 One stdlib-only Python script, `llm-usage`, that fetches usage limits and credits
-from Anthropic (Claude subscription), GitHub Copilot and DeepInfra, writes
+from Anthropic (Claude subscription), GitHub Copilot, DeepInfra and Antigravity, writes
 `~/.cache/llm-usage.json`, and prints the same JSON. Meant to be read by
 Alfred (`alfred/`, below) / Hammerspoon. Run `./llm-usage` to test; there are no
 automated tests.
@@ -13,8 +13,9 @@ automated tests.
 | Anthropic | `api.anthropic.com/api/oauth/usage` (undocumented, used by Claude Code) | Claude Code OAuth token from the Keychain item `Claude Code-credentials` — never refresh it here |
 | Copilot | `gh api /copilot_internal/user` (undocumented) | `gh` login |
 | DeepInfra | `api.deepinfra.com/payment/checklist` (undocumented); balance = `-stripe_balance - recent` (`recent` = usage not yet invoiced) | Keychain item: service `DEEPINFRA_API_KEY`, account `$USER` |
+| Antigravity | `daily-cloudcode-pa.googleapis.com/v1internal:` (undocumented, used by the `agy` CLI; the non-daily host doesn't reflect `agy`'s usage): `loadCodeAssist` for the plan, `retrieveUserQuotaSummary` for the Claude/GPT group's weekly and 5-hour limits, and `fetchAvailableModels` per-model `quotaInfo` for Gemini, grouped by identical quota (a missing `remainingFraction` means 0). `fetchAvailableModels` always shows Claude/GPT as full, so don't use it for them | `agy`'s Google OAuth token from the Keychain item service `gemini`, account `antigravity` (`go-keyring-base64:` + JSON). When it's within a minute of expiry, run `agy models` so `agy` refreshes and stores it — don't refresh it here |
 
-All three are undocumented and may change; a broken provider shows up as
+All four are undocumented and may change; a broken provider shows up as
 `"status": "error"` with the message, and the script exits 1.
 
 ## Principles
@@ -53,13 +54,15 @@ anything unsafe and report what you found. Then:
    - Anthropic: Claude Code logged in with a Claude subscription (Keychain item
      `Claude Code-credentials` exists).
    - Copilot: `gh auth status` succeeds and the account has Copilot.
+   - Antigravity: the `agy` CLI is installed and logged in (Keychain item service
+     `gemini`, account `antigravity` exists).
    - DeepInfra: the user stores their key with
      `security add-generic-password -a "$USER" -s DEEPINFRA_API_KEY -w` (they type it; never ask
      them to paste a key into the chat).
 2. Run `./llm-usage` and check every provider reports `"status": "ok"`.
 3. Add a LaunchAgent `~/Library/LaunchAgents/<label>.plist` running
    `timeout 90 <repo>/llm-usage > /dev/null` with `StartInterval` 600 and `RunAtLoad`,
-   PATH including Homebrew (for `gh`) and wherever `timeout` lives, logging to
+   PATH including Homebrew (for `gh` and `agy`) and wherever `timeout` lives, logging to
    `~/Library/Logs/llm-usage.log` (or change `LOG_FILE` in `alfred/llm_usage.py` to
    match). Load it with `launchctl bootstrap gui/$(id -u) <plist>` and check the log.
 4. If they use Alfred: symlink `alfred/` into their Alfred preferences'

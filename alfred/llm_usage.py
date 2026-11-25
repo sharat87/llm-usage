@@ -25,7 +25,7 @@ ICON_SS = 4
 TRACK = (170, 170, 170, 110)
 # Two missed runs of the 10-minute LaunchAgent.
 STALE_SECS = 25 * 60
-NAMES = {"anthropic": "Anthropic", "copilot": "Copilot", "deepinfra": "DeepInfra"}
+NAMES = {"anthropic": "Anthropic", "copilot": "Copilot", "deepinfra": "DeepInfra", "antigravity": "Antigravity"}
 # Credits with no limit of their own (prepaid balances) are drawn against this amount.
 RING_FULL_USD = {"deepinfra": 50}
 
