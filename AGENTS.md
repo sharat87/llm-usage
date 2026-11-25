@@ -43,20 +43,6 @@ Alfred loads it through a symlink:
 Test with `alfred/llm_usage.py`, which prints Alfred's JSON. If you change the JSON
 written by `llm-usage`, update `llm_usage.py` in the same commit.
 
-### `lu` panel (Alfred UI, Alfred 6+)
-
-Keyword `lu` (or the external trigger `panel`) opens `alfred/usage.alfredui` inside Alfred:
-one row per limit/credit with a native progress bar, a tick marking how far through the
-reset window we are (pace), % used and time to reset. Orange = ahead of pace, red = 80%+
-used. ⌘1…⌘n open each provider's dashboard, ⌘L opens the log. `usage.alfredui/render.py`
-is its pulse script (re-run every 30 s while open); it reuses helpers from `llm_usage.py`
-and prints a JSON Action that rebuilds the `body` view. Test with
-`alfred/usage.alfredui/render.py`. Reset windows (5 h session, 7 d weekly, monthly
-Copilot) are assumed in `WINDOWS` / `window_start`, since the data has no window length.
-Alfred UI logs go to `~/Library/Application Support/Alfred/AlfredUI/Logs/`.
-Alfred doesn't notice edits to `info.plist` through the symlink; after changing it, run
-`osascript -e 'tell application id "com.runningwithcrayons.Alfred" to reload workflow "user.workflow.323D0302-CE58-459A-9217-4F263F8CF3A9"'`.
-
 ## Setting it up on another Mac
 
 When asked to set this up, first review `llm-usage` and `alfred/llm_usage.py` for
