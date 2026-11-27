@@ -105,7 +105,9 @@ def antigravity():
 	summary = http_json(f"{base}:retrieveUserQuotaSummary", headers, project)
 	limits = [
 		{"name": f"{g['displayName']} ({b['window']})",
-		 "used_pct": round((1 - b.get("remainingFraction", 0)) * 100, 1), "resets_at": b["resetTime"]}
+		 "used_pct": round((1 - b.get("remainingFraction", 0)) * 100, 1),
+		 # An untouched window (e.g. the 5-hour one before any use) has no resetTime yet.
+		 "resets_at": b.get("resetTime")}
 		for g in summary["groups"]
 		for b in g["buckets"]
 		if not b.get("disabled")  # E.g. the 5-hour limit while the weekly one is used up.
