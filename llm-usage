@@ -9,6 +9,7 @@ Exits 1 if any provider failed; that provider keeps its last successful data
 import base64
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -28,15 +29,24 @@ def http_json(url, headers, body=None):
 
 
 def run(cmd):
-	return subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=TIMEOUT).stdout
+	return subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=True, timeout=TIMEOUT).stdout
+
+
+def claude_creds():
+	return json.loads(run(["security", "find-generic-password", "-s", "Claude Code-credentials", "-w"]))["claudeAiOauth"]
 
 
 def anthropic():
 	# Reuses Claude Code's OAuth login. We never refresh the token ourselves:
-	# refreshing rotates it and would log Claude Code out.
-	creds = json.loads(run(["security", "find-generic-password", "-s", "Claude Code-credentials", "-w"]))["claudeAiOauth"]
+	# refreshing rotates it and would log Claude Code out. Instead let `claude`
+	# renew and store its own token (`/usage` makes no model request).
+	creds = claude_creds()
 	if creds["expiresAt"] / 1000 < time.time():
-		raise RuntimeError("Claude Code OAuth token expired; run `claude` once to refresh it")
+		claude = shutil.which("claude") or str(Path.home() / ".local/bin/claude")
+		run([claude, "-p", "/usage", "--safe-mode", "--no-session-persistence"])
+		creds = claude_creds()
+		if creds["expiresAt"] / 1000 < time.time():
+			raise RuntimeError("Claude Code OAuth token still expired after running `claude`; run `claude` to check its login")
 	d = http_json("https://api.anthropic.com/api/oauth/usage", {
 		"Authorization": f"Bearer {creds['accessToken']}",
 		"anthropic-beta": "oauth-2025-04-20",

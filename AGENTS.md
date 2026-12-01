@@ -10,7 +10,7 @@ automated tests.
 
 | Provider | Endpoint | Auth |
 | --- | --- | --- |
-| Anthropic | `api.anthropic.com/api/oauth/usage` (undocumented, used by Claude Code) | Claude Code OAuth token from the Keychain item `Claude Code-credentials` — never refresh it here |
+| Anthropic | `api.anthropic.com/api/oauth/usage` (undocumented, used by Claude Code) | Claude Code OAuth token from the Keychain item `Claude Code-credentials`. When it's expired, run `claude -p /usage --safe-mode --no-session-persistence` so Claude Code refreshes and stores it — don't refresh it here |
 | Copilot | `gh api /copilot_internal/user` (undocumented) | `gh` login |
 | DeepInfra | `api.deepinfra.com/payment/checklist` (undocumented); balance = `-stripe_balance - recent` (`recent` = usage not yet invoiced) | Keychain item: service `DEEPINFRA_API_KEY`, account `$USER` |
 | Antigravity | `daily-cloudcode-pa.googleapis.com/v1internal:` (undocumented, used by the `agy` CLI; the non-daily host doesn't reflect `agy`'s usage): `loadCodeAssist` for the plan, `retrieveUserQuotaSummary` for the Claude/GPT group's weekly and 5-hour limits, and `fetchAvailableModels` per-model `quotaInfo` for Gemini, grouped by identical quota (a missing `remainingFraction` means 0; a quota-summary bucket whose window hasn't started has no `resetTime`). `fetchAvailableModels` always shows Claude/GPT as full, so don't use it for them | `agy`'s Google OAuth token from the Keychain item service `gemini`, account `antigravity` (`go-keyring-base64:` + JSON). When it's within a minute of expiry, run `agy models` so `agy` refreshes and stores it — don't refresh it here |
