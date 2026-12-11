@@ -13,7 +13,7 @@ automated tests.
 | Anthropic | `api.anthropic.com/api/oauth/usage` (undocumented, used by Claude Code) | Claude Code OAuth token from the Keychain item `Claude Code-credentials`. When it's expired, run `claude -p /usage --safe-mode --no-session-persistence` so Claude Code refreshes and stores it — don't refresh it here |
 | Copilot | `gh api /copilot_internal/user` (undocumented) | `gh` login |
 | DeepInfra | `api.deepinfra.com/payment/checklist` (undocumented); balance = `-stripe_balance - recent` (`recent` = usage not yet invoiced) | Keychain item: service `DEEPINFRA_API_KEY`, account `$USER` |
-| Antigravity | `daily-cloudcode-pa.googleapis.com/v1internal:` (undocumented, used by the `agy` CLI; the non-daily host doesn't reflect `agy`'s usage): `loadCodeAssist` for the plan, `retrieveUserQuotaSummary` for the Claude/GPT group's weekly and 5-hour limits, and `fetchAvailableModels` per-model `quotaInfo` for Gemini, grouped by identical quota (a missing `remainingFraction` means 0; a quota-summary bucket whose window hasn't started has no `resetTime`). `fetchAvailableModels` always shows Claude/GPT as full, so don't use it for them | `agy`'s Google OAuth token from the Keychain item service `gemini`, account `antigravity` (`go-keyring-base64:` + JSON). When it's within a minute of expiry, run `agy models` so `agy` refreshes and stores it — don't refresh it here |
+| Antigravity | `agy usage --json` (returns weekly and 5-hour buckets for every model group, including Gemini and Claude/GPT; a bucket whose window hasn't started has `reset_time` at the Unix epoch `1970-01-01T00:00:00Z`, which is normalized to `null`) | `agy` login (handled and refreshed by `agy` itself) |
 
 All four are undocumented and may change; a broken provider shows up as
 `"status": "error"` with the message, and the script exits 1.
@@ -54,8 +54,7 @@ anything unsafe and report what you found. Then:
    - Anthropic: Claude Code logged in with a Claude subscription (Keychain item
      `Claude Code-credentials` exists).
    - Copilot: `gh auth status` succeeds and the account has Copilot.
-   - Antigravity: the `agy` CLI is installed and logged in (Keychain item service
-     `gemini`, account `antigravity` exists).
+   - Antigravity: the `agy` CLI is installed and logged in (`agy usage --json` succeeds).
    - DeepInfra: the user stores their key with
      `security add-generic-password -a "$USER" -s DEEPINFRA_API_KEY -w` (they type it; never ask
      them to paste a key into the chat).

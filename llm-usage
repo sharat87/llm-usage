@@ -6,7 +6,6 @@ Exits 1 if any provider failed; that provider keeps its last successful data
 (with its own fetched_at) and gets status "error" and the error message.
 """
 
-import base64
 import json
 import os
 import shutil
@@ -28,8 +27,8 @@ def http_json(url, headers, body=None):
 		return json.load(resp)
 
 
-def run(cmd):
-	return subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=True, timeout=TIMEOUT).stdout
+def run(cmd, timeout=TIMEOUT):
+	return subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=True, timeout=timeout).stdout
 
 
 def claude_creds():
@@ -91,54 +90,31 @@ def deepinfra():
 			"suspended": d["suspended"], "dashboard_url": "https://deepinfra.com/dash/billing"}
 
 
-def antigravity_token():
-	# The Antigravity CLI (`agy`) keeps its Google OAuth token in the Keychain as base64 JSON.
-	raw = run(["security", "find-generic-password", "-s", "gemini", "-a", "antigravity", "-w"]).strip()
-	return json.loads(base64.b64decode(raw.removeprefix("go-keyring-base64:")))["token"]
-
-
 def antigravity():
-	token = antigravity_token()
-	# The access token lasts an hour. Rather than refresh it ourselves (that needs the CLI's
-	# OAuth client secret), let `agy` do it: any command refreshes and stores it.
-	if datetime.fromisoformat(token["expiry"]).timestamp() < time.time() + 60:
-		run(["agy", "models"])
-		token = antigravity_token()
-	headers = {"Authorization": f"Bearer {token['access_token']}", "Content-Type": "application/json",
-			   "User-Agent": "antigravity"}
-	# The same (undocumented) endpoints `agy` uses; the non-daily host doesn't show its usage.
-	base = "https://daily-cloudcode-pa.googleapis.com/v1internal"
-	tier = http_json(f"{base}:loadCodeAssist", headers, {"metadata": {"ideType": "ANTIGRAVITY"}})
-	project = {"project": tier["cloudaicompanionProject"]} if tier.get("cloudaicompanionProject") else {}
-	# Claude and GPT ("third-party") models share weekly and 5-hour limits, reported only by the
-	# quota summary; fetchAvailableModels always shows them as untouched.
-	summary = http_json(f"{base}:retrieveUserQuotaSummary", headers, project)
-	limits = [
-		{"name": f"{g['displayName']} ({b['window']})",
-		 "used_pct": round((1 - b.get("remainingFraction", 0)) * 100, 1),
-		 # An untouched window (e.g. the 5-hour one before any use) has no resetTime yet.
-		 "resets_at": b.get("resetTime")}
-		for g in summary["groups"]
-		for b in g["buckets"]
-		if not b.get("disabled")  # E.g. the 5-hour limit while the weekly one is used up.
-	]
-	# Gemini models share quota pools, which the API doesn't name. Group by identical quota, so
-	# they only split into several rows when their quotas differ. A used-up pool has no
-	# remainingFraction (zero is left out).
-	models = http_json(f"{base}:fetchAvailableModels", headers, project)
-	pools = {}
-	for model_id, m in models["models"].items():
-		q = m.get("quotaInfo", {})
-		if not model_id.startswith("gemini-") or "resetTime" not in q:
-			continue
-		pools.setdefault((q.get("remainingFraction", 0), q["resetTime"]), []).append(model_id)
-	limits += [
-		{"name": "Gemini" + (f" ({', '.join(sorted(ids))})" if len(pools) > 1 else ""),
-		 "used_pct": round((1 - fraction) * 100, 1), "resets_at": reset}
-		for (fraction, reset), ids in sorted(pools.items())
-	]
-	paid = tier.get("paidTier") or tier.get("currentTier") or {}
-	return {"plan": paid.get("name", paid.get("id")), "limits": limits, "credits": [],
+	# Use the `agy` CLI directly: it refreshes its own OAuth token and returns both
+	# weekly and 5-hour buckets for every model group (including Gemini, which the
+	# raw retrieveUserQuotaSummary endpoint currently omits).
+	d = json.loads(run(["agy", "usage", "--json"], timeout=30))
+	if d.get("status") != "SUCCESS":
+		raise RuntimeError(d.get("response") or f"agy usage returned status {d.get('status')!r}")
+	groups = d["command"]["data"]["groups"]
+	if not groups:
+		raise RuntimeError("agy usage returned no quota groups")
+	limits = []
+	for g in groups:
+		for b in g["buckets"]:
+			if b.get("disabled"):  # E.g. the 5-hour limit while the weekly one is used up.
+				continue
+			reset = b.get("reset_time")
+			# An untouched window is serialized as the zero protobuf timestamp (Unix epoch).
+			if reset and datetime.fromisoformat(reset.replace("Z", "+00:00")).timestamp() <= 0:
+				reset = None
+			limits.append({
+				"name": f"{g['name']} ({b.get('window') or b['name']})",
+				"used_pct": round((1 - b.get("remaining_fraction", 0)) * 100, 1),
+				"resets_at": reset,
+			})
+	return {"plan": None, "limits": limits, "credits": [],
 			"dashboard_url": "https://antigravity.google"}
 
 
