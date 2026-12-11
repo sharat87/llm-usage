@@ -4,7 +4,10 @@ Usage limits and credits for Anthropic (Claude subscription), GitHub Copilot, De
 
 A personal tool, shared as-is. It relies on undocumented endpoints that may change or break at any time.
 
-![The ll keyword in Alfred](docs/alfred.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/alfred-dark.png">
+  <img alt="The ll keyword in Alfred" src="docs/alfred-light.png">
+</picture>
 
 - `llm-usage` — Python script (stdlib only). Fetches each provider and writes `~/.cache/llm-usage.json`.
 - `alfred/` — the "LLM Usage" Alfred workflow. Type `ll` to see a ring chart per limit or credit, plus when it was last updated and whether the last run succeeded.
