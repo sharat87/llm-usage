@@ -155,7 +155,6 @@ def rows(provider, data, now):
 		used = f" · {l['used']:g}/{l['entitlement']:g}" if "entitlement" in l else ""
 		yield {
 			"title": f"{name} · {l['name']}: {l['used_pct']:g}% used{used}",
-			"match": name,
 			"subtitle": until(l["resets_at"], "resets", now),
 			"arg": url,
 			"icon": {"path": ring_icon(l["used_pct"])},
@@ -164,7 +163,6 @@ def rows(provider, data, now):
 		of = f" of ${c['limit_usd']:g}" if c["limit_usd"] is not None else ""
 		item = {
 			"title": f"{name} · {c['name']}: ${c['remaining_usd']:.2f}{of} left",
-			"match": name,
 			"subtitle": until(c["resets_at"], "ends", now),
 			"arg": url,
 		}
@@ -173,7 +171,7 @@ def rows(provider, data, now):
 			item["icon"] = {"path": ring_icon(100 - c["remaining_usd"] / full * 100)}
 		yield item
 	if data.get("suspended"):
-		yield {"title": f"{name}: account suspended", "match": name, "subtitle": url, "arg": url}
+		yield {"title": f"{name}: account suspended", "subtitle": url, "arg": url}
 
 
 def error_row(provider, data, now):
@@ -185,7 +183,6 @@ def error_row(provider, data, now):
 		shown = "No data yet"
 	return {
 		"title": f"{name}: last update failed",
-		"match": name,
 		"subtitle": f"{shown} · {data['error']}",
 		"arg": data.get("dashboard_url", ""),
 	}
